@@ -4,6 +4,12 @@ storeDir: .cache/pnpm-store
 cacheDir: .cache/pnpm
 overrides:
   '@grpc/grpc-js': '1.14.7'
+  # Remove when the parent dependencies accept the patched versions.
+  '@google-cloud/pubsub@5>@opentelemetry/core': '2.8.0'
+  'gaxios@6>uuid': '11.1.1'
+  'glob@^10.0.0': '14.0.6'
+  'minimatch@>=7.0.0 <11.0.10': '11.0.10'
+  'tar@^7.0.0': '8.0.2'
 allowBuilds:
   '@firebase/util': true
   fsevents: true
