@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, writeFile, mkdir, rm } from 'node:fs/promises'
+import { mkdtemp, writeFile, mkdir, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { once } from 'node:events'
@@ -13,6 +13,11 @@ before(async () => {
   await writeFile(join(directory, 'private.txt'), 'private')
   await writeFile(join(directory, 'dist/index.html'), '<html>app</html>')
   await writeFile(join(directory, 'dist/assets/app.js'), 'console.log("app")')
+  await symlink('app.js', join(directory, 'dist/assets/alias.js'))
+  await symlink(
+    join(directory, 'private.txt'),
+    join(directory, 'dist/outside.txt'),
+  )
   server = createStaticServer(join(directory, 'dist'))
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
@@ -47,4 +52,14 @@ test('rejects traversal, malformed paths and writes', async () => {
   assert.equal((await fetch(`${baseUrl}/..%2fprivate.txt`)).status, 403)
   assert.equal((await fetch(`${baseUrl}/%ZZ`)).status, 400)
   assert.equal((await fetch(`${baseUrl}/`, { method: 'POST' })).status, 405)
+})
+
+test('serves linked assets only when their target is inside the build directory', async () => {
+  const internal = await fetch(`${baseUrl}/assets/alias.js`)
+  assert.equal(internal.status, 200)
+  assert.equal(await internal.text(), 'console.log("app")')
+
+  const external = await fetch(`${baseUrl}/outside.txt`)
+  assert.equal(external.status, 403)
+  assert.equal(await external.text(), '')
 })

@@ -1,6 +1,6 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, realpath } from 'node:fs/promises'
 import { createServer } from 'node:http'
-import { extname, resolve, sep } from 'node:path'
+import { extname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const contentTypes = {
@@ -35,18 +35,36 @@ export function createStaticServer(
       response.writeHead(400).end()
       return
     }
-    let path = resolve(root, `.${pathname}`)
-    if (!path.startsWith(`${root}${sep}`) && path !== root) {
+    const path = resolve(root, `.${pathname}`)
+    const requestedPath = relative(root, path)
+    if (
+      requestedPath === '..' ||
+      requestedPath.startsWith('..' + sep) ||
+      isAbsolute(requestedPath)
+    ) {
       response.writeHead(403).end()
       return
     }
     // Only extensionless SPA routes fall back; missing assets must remain 404s.
-    if (!extname(path)) path = resolve(root, 'index.html')
+    const asset = extname(path) ? path : resolve(root, 'index.html')
     try {
-      const body = await readFile(path)
+      const [realRoot, realAsset] = await Promise.all([
+        realpath(root),
+        realpath(asset),
+      ])
+      const assetPath = relative(realRoot, realAsset)
+      if (
+        assetPath === '..' ||
+        assetPath.startsWith('..' + sep) ||
+        isAbsolute(assetPath)
+      ) {
+        response.writeHead(403).end()
+        return
+      }
+      const body = await readFile(realAsset)
       response.writeHead(200, {
         'Content-Type':
-          contentTypes[extname(path)] ?? 'application/octet-stream',
+          contentTypes[extname(asset)] ?? 'application/octet-stream',
         'Content-Length': body.length,
         'Cache-Control': 'no-cache',
         'X-Content-Type-Options': 'nosniff',
