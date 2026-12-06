@@ -37,5 +37,6 @@
 ## セキュリティ検査
 
 - `develop`・`main` 向けPRでは、[Security checks](../../.github/workflows/security.yml) が `pnpm audit --prod --audit-level high`、Firestore RulesのEmulatorテスト、zizmorによるActions設定の静的検査を実行する。毎週と手動実行時は、開発依存も含めて `pnpm audit` を実行する。
-- GitHubのSecret scanningとPush protectionは認証情報の流出を検出・防止し、CodeQLはJavaScript・TypeScriptを解析する。Dependabotのセキュリティ更新は既定ブランチの `main` に届く。Actionsのバージョン更新は [Dependabot設定](../../.github/dependabot.yml) に従い `develop` へ届く。
+- CodeQLの標準設定は `main` のJavaScript・TypeScriptを解析する。`develop` 向けPRではワークフローで解析し、指摘件数をジョブの概要に表示する。指摘がある場合はジョブを失敗させ、ルールIDをログに出す。
+- GitHubのSecret scanningとPush protectionは認証情報の流出を検出・防止する。Dependabotのセキュリティ更新は既定ブランチの `main` に届く。Actionsのバージョン更新は [Dependabot設定](../../.github/dependabot.yml) に従い `develop` へ届く。
 - 依存関係の指摘は、まず既存の許容範囲でロックファイルを更新する。親パッケージが修正版を許容しない場合は、[推移依存の固定方針](dependencies.md#推移依存の固定と監査記録)に従う。
