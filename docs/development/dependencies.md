@@ -77,8 +77,8 @@
 ## 推移依存の固定と監査記録
 
 - `@grpc/grpc-js` は `pnpm-workspace.yaml` の `overrides` で1.14.7に固定。Firebaseの推移依存に対する監査指摘を受け、修正版を使用する。
+- Firebase CLI・Admin SDK・開発ツールの推移依存で、親の許容範囲内に修正版がない `@opentelemetry/core`・`uuid`・`glob`・`minimatch`・`tar` は `overrides` で固定する。親が修正版を許容したら該当する固定を外す。
 - pnpmの公開後待機期間の例外は、npmから移行済みの固定バージョンに限定して `minimumReleaseAgeExclude` へ記録。一般の待機期間は無効化していない。
 - 直接依存を旧メジャーへ戻す `npm audit fix --force` は実行していない。
 - 2026-11-03の `npm audit --omit=dev` は指摘0件。開発依存を含む監査は高・重大0件、中30件、低2件が残る。
-- 指摘件数は当日の記録であり、以降の状態を保証しない。依存更新時と公開前に再確認する。
-- 検証方法と実行結果は[検証資料](testing.md)を参照する。
+- 現在の依存は `pnpm audit` で確認する。自動検査と実行範囲は[セキュリティ検査](testing.md#セキュリティ検査)を参照する。
