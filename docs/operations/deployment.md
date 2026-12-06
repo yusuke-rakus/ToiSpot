@@ -48,7 +48,7 @@ Google Maps API有効化後から、Firebaseの準備、管理者登録、GitHub
 5. バックエンドの自動ロールアウトを無効にする。テスト成功後にActionsから対象コミットを指定してロールアウトするため、自動ロールアウトを有効にすると検証前の公開・二重実行になる。初回の公開も環境変数の準備後に行う。
 6. Firestore API・Firebase Rules API・App Hostingおよび関連サービスの初期設定はプロジェクト管理者が行う。App Hosting用のビルド・実行サービスアカウントはデプロイ用アカウントと区別する。
 
-本リポジトリの`apphosting.yaml`は、`pnpm build:production`でViteをビルドし、`node scripts/serve.mjs`で`dist`を配信する。Node.jsサーバーはCloud Runの`PORT`を使用し、`/admin-login`などの直接アクセスをSPAへ戻す。Next.js・Angular向けアダプターは利用せず、カスタムビルド・起動コマンドを指定する。Vite構成はApp Hostingの事前構成済みフレームワークではないため、初回Cloud Buildでの動作確認が必要。`minInstances: 0`・`maxInstances: 1`は費用を抑える初期設定であり、無料を保証しない。Cloud Run・Cloud Build・Artifact Registry等の費用も確認する。
+本リポジトリの`apphosting.yaml`は、`pnpm build:production`でViteをビルドし、`node scripts/serve.mjs`で`dist`を配信する。Node.jsサーバーはCloud Runの`PORT`を使用し、`/admin-login`などの直接アクセスをSPAへ戻す。シンボリックリンクを解決した後も実体が`dist`内にあるファイルだけを配信する。Next.js・Angular向けアダプターは利用せず、カスタムビルド・起動コマンドを指定する。Vite構成はApp Hostingの事前構成済みフレームワークではないため、初回Cloud Buildでの動作確認が必要。`minInstances: 0`・`maxInstances: 1`は費用を抑える初期設定であり、無料を保証しない。Cloud Run・Cloud Build・Artifact Registry等の費用も確認する。
 
 出典：[App Hostingの開始](https://firebase.google.com/docs/app-hosting/get-started)、[ビルド・起動コマンドの設定](https://firebase.google.com/docs/app-hosting/configure)、[対応フレームワークとツール](https://firebase.google.com/docs/app-hosting/frameworks-tooling)。
 
